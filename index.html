@@ -431,6 +431,8 @@ build();
 // the opening screen: its tap is what lets the browser play the board sounds and the song
 for (const [id, sound] of [['enter', true], ['quiet', false]])
   $(id).onclick = () => { $('gate').classList.add('gone'); intro(sound); };
+// no tap after 3s: start by itself, muted, since browsers block sound before a tap
+setTimeout(() => { if (!$('gate').classList.contains('gone')) $('quiet').click(); }, 3000);
 let last = performance.now();
 renderer.setAnimationLoop(now => {
   const dt = Math.min(.25, (now - last) / 1000);
