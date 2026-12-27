@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cheesy Fingers</title>
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cheesy Fingers">
+<meta property="og:title" content="Cheesy Fingers">
+<meta property="og:description" content="Fingerboarding since 2003. Drop in and watch the clips.">
+<meta property="og:url" content="https://cheesyfingers.pages.dev/">
+<meta property="og:image" content="https://cheesyfingers.pages.dev/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cheesy Fingers over a wall of fingerboarding clips">
+<meta name="twitter:card" content="summary_large_image"><!-- demo: remove once he signs off -->
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Metal+Mania&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --cheese:#ffb81c; --ink:#07070a; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; overflow:hidden; background:var(--ink); color:#fff; font-family:'JetBrains Mono',monospace; }
+  canvas { display:block; position:fixed; inset:0; }
+  .vignette { position:fixed; inset:0; pointer-events:none; background:radial-gradient(ellipse at center,transparent 45%,#000c 100%); }
+  .bar { position:fixed; left:0; right:0; height:6vh; background:#000; transition:transform .7s cubic-bezier(.7,0,.2,1); pointer-events:none; }
+  .bar.top { top:0; transform:translateY(-100%); } .bar.bot { bottom:0; transform:translateY(100%); }
+  .hero .bar { transform:none; }
+
+  header { position:fixed; left:4vw; bottom:8vh; pointer-events:none; transition:opacity .5s, transform .7s; opacity:0; transform:translateY(20px); }
+  .ready header { opacity:1; transform:none; }
+  .hero header { opacity:0; }
+  h1 { width:min(310px, 23vw, 37vh); min-width:min(150px, 100%); filter:drop-shadow(0 8px 22px #000d); }
+  h1 img { display:block; width:100%; height:auto; }
+  header p { margin-top:14px; font-size:13px; letter-spacing:.3em; text-shadow:0 2px 8px #000; }
+  header a { pointer-events:auto; display:inline-block; margin-top:18px; padding:12px 20px; background:var(--cheese); color:#000; font-weight:700; font-size:13px; text-decoration:none; }
+  .ready:not(.hero) header a { pointer-events:auto; }
+  .hero header a { pointer-events:none; }
+  header a.shop { margin-left:8px; padding:10px 18px; background:#000a; color:#fff; border:2px solid #fff; }
+  @media (max-width:600px) { header a.shop { margin-left:0; } .ctl button { white-space:nowrap; padding:6px 8px; letter-spacing:.05em; } }
+
+  .hud { position:fixed; inset:9vh 4vw; pointer-events:none; opacity:0; transition:opacity .4s; font-size:12px; letter-spacing:.18em; text-shadow:0 1px 6px #000; }
+  .hero .hud { opacity:1; }
+  .c { position:absolute; width:34px; height:34px; border:2px solid #fff; }
+  .c.tl{top:0;left:0;border-width:2px 0 0 2px}.c.tr{top:0;right:0;border-width:2px 2px 0 0}.c.bl{bottom:0;left:0;border-width:0 0 2px 2px}.c.br{bottom:0;right:0;border-width:0 2px 2px 0}
+  .rec { position:absolute; top:14px; left:18px; } .rec i { display:inline-block; width:9px; height:9px; margin-right:8px; border-radius:50%; background:#ff3b30; animation:blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+  #tc { position:absolute; top:14px; right:18px; }
+  .rig { position:absolute; right:18px; bottom:14px; text-align:right; } .rig b { display:block; color:var(--cheese); font-size:15px; }
+  .lower { position:absolute; left:18px; bottom:14px; overflow:hidden; }
+  #title { font:400 clamp(30px,4.5vw,68px)/1 'Anton',sans-serif; text-transform:uppercase; letter-spacing:.02em; }
+  #num { color:var(--cheese); }
+  .hero #title, .hero #num { animation:up .8s .35s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes up { from { transform:translateY(110%); } }
+  #prog { position:absolute; left:0; bottom:-3vh; height:3px; width:100%; background:var(--cheese); transform-origin:left; transform:scaleX(0); }
+
+  .ctl { position:fixed; top:calc(6vh + 8px); left:50%; translate:-50% 0; display:flex; gap:8px; opacity:.55; z-index:2; }
+  .ctl button { background:#0009; color:#fff; border:1px solid #fff4; padding:6px 12px; font:400 11px 'JetBrains Mono',monospace; letter-spacing:.15em; cursor:pointer; }
+  .ctl:hover, .ctl:focus-within { opacity:1; }
+  .ctl { flex-wrap:wrap; justify-content:center; width:max-content; max-width:96vw; } .ctl button { white-space:nowrap; }
+  .ctl { visibility:hidden; } .ready .ctl { visibility:visible; }
+  header .browse, .ctl button.go { background:var(--cheese); color:#000; border:0; font-weight:700; cursor:pointer; }
+  header .browse { pointer-events:auto; display:block; margin-top:16px; padding:14px 22px; font:700 14px 'JetBrains Mono',monospace; letter-spacing:.2em; }
+  .hero header .browse { pointer-events:none; }
+  #browseUI { display:none; position:fixed; inset:0; pointer-events:none; z-index:3; text-align:center; text-shadow:0 2px 8px #000; }
+  .browsing #browseUI { display:block; }
+  .browsing :is(header,.hud,.bar,.ctl,.vignette) { display:none; }
+  #bTitle { margin-top:20px; font:400 clamp(30px,5vw,60px)/1 'Metal Mania',serif; text-transform:uppercase; color:var(--cheese); }
+  #bHint { margin-top:8px; font-size:11px; letter-spacing:.18em; padding:0 12px; }
+  #bNav { position:absolute; bottom:20px; left:0; right:0; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+  #bNav button, #songBox button { pointer-events:auto; background:#000c; color:#fff; border:1px solid #fff5; padding:10px 14px; font:700 11px 'JetBrains Mono',monospace; letter-spacing:.15em; cursor:pointer; }
+  #songBox { position:fixed; right:12px; bottom:12px; z-index:4; width:144px; }
+  #songBox[hidden] { display:none; }
+  #songBox iframe { display:block; width:144px; height:81px; border:2px solid var(--cheese); }
+  #songBar { position:absolute; right:0; bottom:100%; display:flex; }
+  #songBar button { padding:3px 8px; }
+  /* minimized: the player keeps playing, tucked out of sight behind its two buttons */
+  #songBox.min iframe { position:absolute; right:0; bottom:0; opacity:0; pointer-events:none; }
+  #songBox.min #songBar { position:static; justify-content:flex-end; }
+  #songBox.min #songBar button { padding:8px 11px; }
+  body:has(#songBox:not([hidden], .min)) .rig { bottom:auto; top:44px; } /* make room for the player */
+  @media (max-width:600px) { .browsing #songBox { bottom:124px; } }
+  /* the wordmark glitches along with the picture */
+  .glitching h1, .glitching #bTitle { animation:dvd .2s steps(2) infinite; }
+  @keyframes dvd { 0% { translate:-4px 0; filter:hue-rotate(90deg) drop-shadow(5px 0 #0ff) drop-shadow(-5px 0 #f0f); } 50% { translate:5px -2px; filter:hue-rotate(-60deg) drop-shadow(-6px 0 #0f0); clip-path:inset(20% 0 30% 0); } 100% { translate:0; } }
+  #gate { position:fixed; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; background:#000; transition:opacity .5s, visibility .5s; }
+  #gate.off { opacity:0; visibility:hidden; }
+  #gate button { background:none; border:2px solid var(--cheese); color:var(--cheese); padding:16px 28px; font:700 14px 'JetBrains Mono',monospace; letter-spacing:.3em; cursor:pointer; }
+  #gate #quiet { border:0; padding:6px; color:#888; font-weight:400; font-size:11px; text-decoration:underline; }
+  @media (max-width:600px) { .rig { bottom:auto; top:44px; } .hud { font-size:10px; } }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+</head>
+<body>
+<div id="gate"><button id="enter">TAP TO DROP IN</button><button id="quiet">enter without sound</button></div>
+<div class="vignette"></div>
+<div class="bar top"></div><div class="bar bot"></div>
+
+<header>
+  <h1><img src="assets/logo.webp" width="960" height="672" alt="Cheesy Fingers"></h1>
+  <p>FINGERBOARDING SINCE 2003</p>
+  <a href="https://www.instagram.com/cheesyfingers.fb" target="_blank" rel="noopener">FOLLOW @CHEESYFINGERS.FB</a>
+  <a class="shop" href="https://www.channel4skateshop.com/" target="_blank" rel="noopener">CHANNEL 4 SKATE SHOP</a>
+  <button class="browse">BROWSE CLIPS</button>
+</header>
+
+<div id="browseUI">
+  <div id="bTitle"></div><div id="bHint"></div>
+  <div id="bNav">
+    <button id="bPrev">&lsaquo; PREV</button><button id="bAll">ALL CLIPS</button><button id="bNext">NEXT &rsaquo;</button>
+    <button id="bReset">RESET VIEW</button><button id="bExit">EXIT</button>
+  </div>
+</div>
+<div id="songBox" class="min" hidden><div id="songFrame"></div><div id="songBar"><button id="songMin" aria-label="Show music player" aria-expanded="false">&#9835; &#9652;</button><button id="songStop" aria-label="Stop music">&#10005;</button></div></div>
+
+<div class="hud">
+  <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+  <div class="rec"><i></i>REC</div><div id="tc">00:00:00:00</div>
+  <div class="lower"><div id="num"></div><div id="title"></div></div>
+  <div class="rig"><b id="rig"></b><span id="rigInfo"></span></div>
+  <div id="prog"></div>
+</div>
+
+<div class="ctl">
+  <button class="browse go">BROWSE</button><button id="song">&#9835; MUSIC</button><button id="replay">REPLAY INTRO</button><button id="next">NEXT CLIP</button><button id="pause">PAUSE</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import CLIPS from './clips.js';
+import { createBrowse } from './browse.js';
+import { createGlitch } from './glitch.js';
+import { createRider, APPROACH, FILL, CRACKS, AIR, TRICKS } from './rider.js';
+import { wipe } from './wipe.js';
+import { tint, tick } from './hue.js';
+import { createSlab } from './slab.js';
+
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.prepend(renderer.domElement);
+const glitch = createGlitch(renderer);
+window.glitch = glitch.burst; // try it from the console
+// the opener is painted off-screen and used as the scene's background, so landing tiles cover it
+const riderCanvas = document.createElement('canvas'), rider = createRider(riderCanvas);
+const riderTex = new THREE.CanvasTexture(riderCanvas);
+riderTex.colorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const ink = new THREE.Color('#07070a');
+scene.background = ink;
+const camera = new THREE.PerspectiveCamera(45, 1, .1, 200);
+
+// one video + texture per clip, shared by every tile showing it
+const videos = CLIPS.map(c => Object.assign(document.createElement('video'),
+  { src: c.src, muted: true, loop: true, playsInline: true, preload: 'auto' }));
+const textures = videos.map(v => { const t = new THREE.VideoTexture(v); t.colorSpace = THREE.SRGBColorSpace; return t; });
+const playAll = () => videos.forEach(v => v.paused && v.play().catch(() => {}));
+playAll();
+addEventListener('pointerdown', playAll);
+
+const TW = 1.575, TH = 2.8, GAP = .15, HOME_Z = 13, FOV = 45;
+let tiles = [], cols, rows, view, drops = [];
+
+function build() {
+  tiles.forEach(t => { scene.remove(t.mesh); t.mesh.userData.dispose(); });
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  const h = 2 * HOME_Z * Math.tan(THREE.MathUtils.degToRad(FOV / 2)), w = h * camera.aspect;
+  view = { w, h };
+  // overscan so camera moves never reveal an edge
+  cols = Math.ceil(w / (TW + GAP)) + 6 | 1;
+  rows = Math.ceil(h / (TH + GAP)) + 2 | 1;
+  const n = cols * rows;
+
+  tiles = Array.from({ length: n }, (_, i) => {
+    const col = i % cols, row = i / cols | 0;
+    const clip = (col * 5 + row * 3) % CLIPS.length; // neighbours, diagonals included, never repeat
+    const mesh = createSlab(tint(new THREE.MeshBasicMaterial({ map: textures[clip] }), clip), TW, TH);
+    const grid = new THREE.Vector3((col - (cols - 1) / 2) * (TW + GAP), ((rows - 1) / 2 - row) * (TH + GAP), 0);
+    scene.add(mesh);
+    return { mesh, clip, grid, at: LIVE };
+  });
+  // tiles you can see drop in one at a time, in random order, speeding up; the overscan fills in at the end
+  const seen = tiles.filter(t => Math.abs(t.grid.x) < w / 2 + TW / 2 && Math.abs(t.grid.y) < h / 2 + TH / 2)
+    .sort(() => Math.random() - .5);
+  seen.forEach((t, i) => t.at = APPROACH + FILL * (i / seen.length) ** .6);
+  drops = seen.map(t => t.at);
+}
+// camera rigs: each returns an offset from the hero shot. p = 0..1 across the hold, s = seconds
+const RIGS = [
+  { name: 'GIMBAL ORBIT', info: '3-AXIS · 24MM', f: (p) => ({ yaw: -.5 + p * .9, pitch: .04, dist: 1, roll: 0 }) },
+  { name: 'STEADICAM PUSH', info: 'VEST + ARM · 35MM', f: (p, s) => ({ yaw: Math.sin(s * .9) * .09, pitch: Math.sin(s * 1.8) * .03, dist: 1.4 - p * .42, roll: Math.sin(s * .9) * .012 }) },
+  { name: 'CRANE DOWN', info: 'JIB · BOOM 12FT', f: (p) => ({ yaw: .1, pitch: .5 * (1 - ease(Math.min(1, p * 1.5))), dist: 1.15 - p * .12, roll: 0 }) },
+  { name: 'DOLLY ZOOM', info: 'TRACK IN · ZOOM OUT', f: (p) => ({ yaw: 0, pitch: 0, dist: 1, roll: 0, fov: 24 + 46 * ease(p) }) },
+  { name: 'DUTCH SLIDER', info: 'MOTION CONTROL · 50MM', f: (p) => ({ yaw: .42 - p * .7, pitch: -.14 + p * .14, dist: 1.05, roll: -.11 + p * .11 }) },
+];
+
+const clamp = x => Math.max(0, Math.min(1, x));
+const ease = x => x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
+const LIVE = APPROACH + FILL, BREATHE = 2.2, IN = 1.5, HOLD = 5.2, OUT = 1.3;
+
+let clock = 0, shot = 0, hero = null, heroStart = LIVE + 1.8, paused = true, started = false;
+
+// next hero: an on-screen tile showing the next clip in line
+function pick() {
+  const clip = shot % CLIPS.length;
+  const near = tiles.filter(t => t.clip === clip)
+    .sort((a, b) => a.grid.length() - b.grid.length()).slice(0, 4);
+  return near[shot % near.length];
+}
+function startHero(t = pick()) {
+  hero = t; heroStart = clock;
+  glitch.burst(.8, .35); // skip, like a scratched disc jumping chapter
+  videos[t.clip].currentTime = 0;
+  const rig = RIGS[shot % RIGS.length];
+  $('rig').textContent = rig.name; $('rigInfo').textContent = rig.info;
+  $('title').textContent = CLIPS[t.clip].title;
+  $('num').textContent = `${String(t.clip + 1).padStart(2, '0')} / ${CLIPS.length}`;
+}
+
+const flat = new THREE.Quaternion();
+const camHome = new THREE.Vector3(),
+  camShot = new THREE.Vector3(), look = new THREE.Vector3(), heroPos = new THREE.Vector3();
+
+function frame(dt) {
+  if (!paused) clock += dt;
+  if (calm && started) clock = Math.max(clock, LIVE);
+  const live = clock >= LIVE + .2;
+  document.body.classList.toggle('ready', live);
+  const age = clock - heroStart;
+  if (hero && age > IN + HOLD + OUT) { hero = null; shot++; heroStart = clock + BREATHE; }
+  if (!hero && clock >= heroStart && live) startHero();
+  const k = hero ? ease(clamp(age / IN)) * (1 - ease(clamp((age - IN - HOLD) / OUT))) : 0;
+  document.body.classList.toggle('hero', !!hero && age > IN * .5 && age < IN + HOLD);
+
+  for (const t of tiles) {
+    const m = t.mesh, a = clamp((clock - t.at) / .3), punch = (1 - a) ** 2;
+    m.visible = clock >= t.at;
+    m.position.copy(t.grid);
+    m.position.z = punch * 1.6;
+    m.quaternion.copy(flat);
+    // every block floats at a slight angle, so its sides always show; each one swings in as it lands
+    m.rotateY((calm ? .2 : .24 * Math.sin(clock * .55 + t.grid.x * .45 + t.grid.y * .3)) + punch * 1.4);
+    m.rotateX(calm ? -.08 : .1 * Math.cos(clock * .45 + t.grid.y * .5));
+    m.scale.setScalar(1 + punch * .12);
+    let light = .62 + punch * .9; // each tile lands with a flash
+    if (t === hero) {
+      m.position.z += 4 * k;
+      m.position.x *= 1 - k * .6; m.position.y *= 1 - k;
+      m.quaternion.slerp(flat, k);
+      if (!calm) { // kickflip, shuvit, heelflip in turn; a full turn, so it lands square
+        const turn = k * Math.PI * 2;
+        [() => m.rotateY(turn), () => m.rotateZ(turn), () => m.rotateX(-turn)][shot % 3]();
+      }
+      light += (1 - light) * k;
+    } else light *= 1 - .78 * k;
+    m.userData.light(light);
+  }
+
+  // home camera: slow handheld drift once the wall is up
+  const sway = calm ? 0 : clamp((clock - LIVE) / 3);
+  camHome.set(Math.sin(clock * .23) * .5 * sway, Math.cos(clock * .31) * .25 * sway, HOME_Z);
+  camera.position.copy(camHome);
+  look.set(0, 0, 0);
+  let fov = FOV, roll = 0;
+  if (hero) {
+    const p = clamp((age - IN * .4) / (HOLD + IN * .6));
+    const r = calm ? { yaw: 0, pitch: 0, dist: 1, roll: 0 } : RIGS[shot % RIGS.length].f(p, age);
+    const rigFov = r.fov || 38;
+    // distance that keeps the hero at 80% of the frame, whatever the screen or lens
+    const fill = Math.max(TH / .8, TW / (.92 * camera.aspect));
+    const d = fill / (2 * Math.tan(THREE.MathUtils.degToRad(rigFov / 2))) * r.dist;
+    heroPos.copy(hero.mesh.position);
+    camShot.set(Math.sin(r.yaw) * Math.cos(r.pitch), Math.sin(r.pitch), Math.cos(r.yaw) * Math.cos(r.pitch))
+      .multiplyScalar(d).add(heroPos);
+    camera.position.lerp(camShot, k);
+    look.lerp(heroPos, k);
+    fov += (rigFov - FOV) * k;
+    roll = r.roll * k;
+    $('prog').style.transform = `scaleX(${clamp((age - IN) / HOLD)})`;
+    const s = Math.max(0, age);
+    $('tc').textContent = [0, 0, s | 0, (s % 1) * 30 | 0].map(v => String(v).padStart(2, '0')).join(':');
+  }
+  camera.fov = fov;
+  camera.updateProjectionMatrix();
+  camera.lookAt(look);
+  camera.rotateZ(roll);
+  const riding = started && !calm && rider.draw(clock);
+  scene.background = riding ? riderTex : ink;
+  if (riding) riderTex.needsUpdate = true;
+  glitch.render(scene, camera);
+}
+
+// skateboard approaching, synthesised: wheel rumble that swells and brightens, cracks closing in, a landing, a click per tile
+let audio;
+function rollSound() {
+  audio?.close();
+  const ctx = audio = new AudioContext(), t0 = ctx.currentTime + .05;
+  const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = noise.getChannelData(0);
+  for (let i = 0, last = 0; i < d.length; i++) d[i] = last = (last + .12 * (Math.random() * 2 - 1)) / 1.02;
+  const play = (type, freq, when, dur, peak) => {
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = noise; src.loop = true; f.type = type; f.frequency.value = freq;
+    g.gain.setValueAtTime(peak, t0 + when);
+    g.gain.exponentialRampToValueAtTime(.001, t0 + when + dur);
+    src.connect(f).connect(g).connect(ctx.destination);
+    src.start(t0 + when, Math.random()); src.stop(t0 + when + dur);
+    return { f, g };
+  };
+  const roll = play('lowpass', 150, 0, APPROACH + FILL + .5, 1);
+  roll.g.gain.cancelScheduledValues(0);
+  roll.g.gain.setValueAtTime(.001, t0);
+  roll.g.gain.exponentialRampToValueAtTime(1.6, t0 + APPROACH);
+  roll.g.gain.exponentialRampToValueAtTime(.7, t0 + APPROACH + .8);
+  roll.g.gain.setValueAtTime(.7, t0 + APPROACH + FILL - .4);
+  roll.g.gain.exponentialRampToValueAtTime(.001, t0 + APPROACH + FILL + .5);
+  roll.f.frequency.exponentialRampToValueAtTime(1500, t0 + APPROACH);
+  for (const s of CRACKS) // front then back wheels over each crack
+    [0, .09].forEach(o => play('bandpass', 900, s + o, .07, .15 + s * .35));
+  for (const { land } of TRICKS) {
+    play('highpass', 1800, land - AIR, .09, 1.4); // pop
+    play('lowpass', 420, land, .4, 3);            // land
+  }
+  drops.forEach(at => play('bandpass', 2400, at, .05, .5));
+}
+
+function intro(sound) {
+  clock = 0; shot = 0; hero = null; heroStart = LIVE + 1.8; started = true;
+  stopSong(); wantSong = sound; // the song starts once the board has landed and the wall is up
+  if (sound) rollSound(); else { audio?.close(); audio = null; }
+  setPaused(false);
+  $('gate').classList.add('off');
+}
+$('enter').onclick = () => { playAll(); intro(true); };
+$('quiet').onclick = () => { playAll(); intro(false); };
+$('replay').onclick = () => intro(!!audio);
+$('next').onclick = () => {
+  if (hero) shot++;
+  clock = Math.max(clock, LIVE);
+  hero = null; heroStart = clock; setPaused(false);
+};
+function setPaused(p) {
+  paused = p;
+  $('pause').textContent = p ? 'PLAY' : 'PAUSE';
+  p ? videos.forEach(v => v.pause()) : playAll();
+}
+$('pause').onclick = () => setPaused(!paused);
+addEventListener('keydown', e => {
+  if (browse.active) {
+    if (e.key === 'ArrowRight') browse.step(1);
+    if (e.key === 'ArrowLeft') browse.step(-1);
+    if (e.key === 'Escape' && !browse.back()) exitBrowse();
+    return;
+  }
+  if (e.key === 'ArrowRight') $('next').click();
+  if (e.key === ' ' && e.target === document.body) { e.preventDefault(); setPaused(!paused); }
+});
+
+// click any tile to open it
+const ray = new THREE.Raycaster();
+renderer.domElement.addEventListener('click', e => {
+  if (browse.active || hero || clock < LIVE) return;
+  ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera);
+  const hit = ray.intersectObjects(tiles.map(t => t.mesh), false)[0];
+  if (hit) { shot = tiles.find(t => t.mesh === hit.object).clip; startHero(tiles.find(t => t.mesh === hit.object)); }
+});
+
+addEventListener('resize', () => { hero = null; heroStart = clock + 1; build(); browse.resize(); riderTex.dispose(); });
+
+// browse mode
+const browse = createBrowse(renderer, textures, videos, CLIPS, i => {
+  $('bTitle').textContent = i === null ? 'Clip library' : CLIPS[i].title;
+  $('bHint').textContent = i === null ? 'DRAG TO ORBIT \u00b7 SCROLL OR PINCH TO ZOOM \u00b7 PICK A CLIP'
+    : 'DRAG TO TURN THE FRAME \u00b7 SCROLL OR PINCH TO ZOOM';
+  glitch.burst(.8, .35);
+}, glitch.render);
+function exitBrowse() {
+  wipe(() => {
+    browse.close();
+    document.body.classList.remove('browsing');
+    hero = null; heroStart = clock + 2;
+  });
+}
+document.querySelectorAll('.browse').forEach(b => b.onclick = () => wipe(() => {
+  clock = Math.max(clock, LIVE); hero = null; setPaused(false);
+  document.body.classList.remove('hero');
+  document.body.classList.add('browsing');
+  browse.open();
+}));
+$('bPrev').onclick = () => browse.step(-1);
+$('bNext').onclick = () => browse.step(1);
+$('bAll').onclick = () => wipe(() => browse.showAll());
+$('bReset').onclick = () => browse.reset();
+$('bExit').onclick = exitBrowse;
+
+// music: the official upload in YouTube's own player, so plays count for the artist and nothing is copied
+const SONG = 'https://www.youtube-nocookie.com/embed/MyFr_C7rG4M?autoplay=1&loop=1&playlist=MyFr_C7rG4M&playsinline=1';
+let wantSong = false;
+function playSong() {
+  wantSong = false;
+  if (!$('songBox').hidden) return;
+  $('songFrame').innerHTML = `<iframe src="${SONG}" title="MF DOOM - Go With the Flow (official audio)" allow="autoplay; encrypted-media"></iframe>`;
+  $('songBox').hidden = false;
+}
+function stopSong() { wantSong = false; $('songFrame').innerHTML = ''; $('songBox').hidden = true; }
+$('song').onclick = () => $('songBox').hidden ? playSong() : stopSong();
+$('songStop').onclick = stopSong;
+$('songMin').onclick = () => {
+  const min = $('songBox').classList.toggle('min');
+  $('songMin').innerHTML = min ? '&#9835; &#9652;' : '&#9662;';
+  $('songMin').setAttribute('aria-label', min ? 'Show music player' : 'Minimize music player');
+  $('songMin').setAttribute('aria-expanded', !min);
+};
+build();
+let last = performance.now();
+renderer.setAnimationLoop(now => {
+  const dt = Math.min(.25, (now - last) / 1000);
+  last = now;
+  tick(now / 1000);
+  if (browse.active) return browse.update(dt);
+  frame(dt);
+  if (wantSong && clock >= LIVE) playSong();
+});
+// for checking a moment in the timeline from the console
+window.seek = s => { started = true; paused = false; $('gate').classList.add('off'); while (clock < s) frame(.05); paused = true; frame(0); };
+</script>
+</body>
+</html>
