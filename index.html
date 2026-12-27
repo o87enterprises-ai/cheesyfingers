@@ -82,16 +82,11 @@
   /* the wordmark glitches along with the picture */
   .glitching h1, .glitching #bTitle { animation:dvd .2s steps(2) infinite; }
   @keyframes dvd { 0% { translate:-4px 0; filter:hue-rotate(90deg) drop-shadow(5px 0 #0ff) drop-shadow(-5px 0 #f0f); } 50% { translate:5px -2px; filter:hue-rotate(-60deg) drop-shadow(-6px 0 #0f0); clip-path:inset(20% 0 30% 0); } 100% { translate:0; } }
-  #gate { position:fixed; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; background:#000; transition:opacity .5s, visibility .5s; }
-  #gate.off { opacity:0; visibility:hidden; }
-  #gate button { background:none; border:2px solid var(--cheese); color:var(--cheese); padding:16px 28px; font:700 14px 'JetBrains Mono',monospace; letter-spacing:.3em; cursor:pointer; }
-  #gate #quiet { border:0; padding:6px; color:#888; font-weight:400; font-size:11px; text-decoration:underline; }
   @media (max-width:600px) { .rig { bottom:auto; top:44px; } .hud { font-size:10px; } }
 </style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 </head>
 <body>
-<div id="gate"><button id="enter">TAP TO DROP IN</button><button id="quiet">enter without sound</button></div>
 <div class="vignette"></div>
 <div class="bar top"></div><div class="bar bot"></div>
 
@@ -330,11 +325,8 @@ function intro(sound) {
   stopSong(); wantSong = sound; // the song starts once the board has landed and the wall is up
   if (sound) rollSound(); else { audio?.close(); audio = null; }
   setPaused(false);
-  $('gate').classList.add('off');
 }
-$('enter').onclick = () => { playAll(); intro(true); };
-$('quiet').onclick = () => { playAll(); intro(false); };
-$('replay').onclick = () => intro(!!audio);
+$('replay').onclick = () => intro(true); // a tap, so the browser allows sound
 $('next').onclick = () => {
   if (hero) shot++;
   clock = Math.max(clock, LIVE);
@@ -413,6 +405,7 @@ $('songMin').onclick = () => {
   $('songMin').setAttribute('aria-expanded', !min);
 };
 build();
+intro(false); // straight into the board ride; muted, since browsers block sound before a tap
 let last = performance.now();
 renderer.setAnimationLoop(now => {
   const dt = Math.min(.25, (now - last) / 1000);
@@ -423,7 +416,7 @@ renderer.setAnimationLoop(now => {
   if (wantSong && clock >= LIVE) playSong();
 });
 // for checking a moment in the timeline from the console
-window.seek = s => { started = true; paused = false; $('gate').classList.add('off'); while (clock < s) frame(.05); paused = true; frame(0); };
+window.seek = s => { started = true; paused = false; while (clock < s) frame(.05); paused = true; frame(0); };
 </script>
 </body>
 </html>
