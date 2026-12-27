@@ -79,6 +79,17 @@
   #songBox.min #songBar button { padding:8px 11px; }
   body:has(#songBox:not([hidden], .min)) .rig { bottom:auto; top:44px; } /* make room for the player */
   @media (max-width:600px) { .browsing #songBox { bottom:124px; } }
+  /* opening screen */
+  #gate { position:fixed; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4vh; padding:20px; background:radial-gradient(ellipse at 50% 42%, #2a1d05 0%, var(--ink) 62%); transition:opacity .5s, visibility .5s; }
+  #gate.gone { opacity:0; visibility:hidden; }
+  #gate img { width:min(620px, 90vw, 74vh); height:auto; filter:drop-shadow(0 18px 40px #000d); }
+  #enter { position:relative; width:min(300px, 76vw); aspect-ratio:300/128; background:none; border:0; cursor:pointer; transition:transform .15s; }
+  #enter svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 4px 0 #c98d0c) drop-shadow(0 5px 0 #553a00) drop-shadow(0 12px 18px #000c); }
+  #enter span { position:absolute; inset:0 0 34%; display:flex; align-items:center; justify-content:center; font:400 clamp(34px,11vw,46px)/1 'Metal Mania',serif; letter-spacing:.04em; color:#f3e9d2; -webkit-text-stroke:7px #0b0906; paint-order:stroke fill; text-shadow:0 4px 0 #0b0906; }
+  #enter:hover, #enter:focus-visible { transform:translateY(-3px) scale(1.04); outline:none; }
+  #enter:focus-visible svg path { stroke:#fff; }
+  #enter:active { transform:translateY(3px) scale(.98); }
+  #quiet { background:none; border:0; color:#fffa; font:400 11px 'JetBrains Mono',monospace; letter-spacing:.2em; text-decoration:underline; cursor:pointer; padding:8px; }
   /* the wordmark glitches along with the picture */
   .glitching h1, .glitching #bTitle { animation:dvd .2s steps(2) infinite; }
   @keyframes dvd { 0% { translate:-4px 0; filter:hue-rotate(90deg) drop-shadow(5px 0 #0ff) drop-shadow(-5px 0 #f0f); } 50% { translate:5px -2px; filter:hue-rotate(-60deg) drop-shadow(-6px 0 #0f0); clip-path:inset(20% 0 30% 0); } 100% { translate:0; } }
@@ -87,6 +98,17 @@
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 </head>
 <body>
+<div id="gate">
+  <img src="assets/logo.webp" width="960" height="672" alt="Cheesy Fingers">
+  <button id="enter" autofocus>
+    <svg viewBox="0 0 300 128" aria-hidden="true">
+      <defs><linearGradient id="melt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd766"/><stop offset=".55" stop-color="#ffb81c"/><stop offset="1" stop-color="#c98d0c"/></linearGradient></defs>
+      <path fill="url(#melt)" stroke="#0b0906" stroke-width="6" stroke-linejoin="round" d="M14 8 L92 4 L170 9 L232 3 L290 10 L295 46 L288 80 C276 80 272 84 271 96 C270 108 258 108 257 96 C256 86 248 82 236 83 C224 84 222 90 221 106 C220 124 202 124 201 106 C200 90 194 82 178 82 C166 82 162 86 161 92 C160 102 148 102 147 92 C146 84 136 81 122 82 C106 83 104 92 103 110 C102 126 84 126 83 110 C82 92 76 82 62 82 C52 82 50 86 49 96 C48 108 34 108 33 96 C32 84 24 80 10 79 L5 44 Z"/>
+    </svg>
+    <span>DROP IN</span>
+  </button>
+  <button id="quiet">ENTER WITHOUT SOUND</button>
+</div>
 <div class="vignette"></div>
 <div class="bar top"></div><div class="bar bot"></div>
 
@@ -339,6 +361,7 @@ function setPaused(p) {
 }
 $('pause').onclick = () => setPaused(!paused);
 addEventListener('keydown', e => {
+  if (!started) return; // still on the opening screen
   if (browse.active) {
     if (e.key === 'ArrowRight') browse.step(1);
     if (e.key === 'ArrowLeft') browse.step(-1);
@@ -405,7 +428,9 @@ $('songMin').onclick = () => {
   $('songMin').setAttribute('aria-expanded', !min);
 };
 build();
-intro(false); // straight into the board ride; muted, since browsers block sound before a tap
+// the opening screen: its tap is what lets the browser play the board sounds and the song
+for (const [id, sound] of [['enter', true], ['quiet', false]])
+  $(id).onclick = () => { $('gate').classList.add('gone'); intro(sound); };
 let last = performance.now();
 renderer.setAnimationLoop(now => {
   const dt = Math.min(.25, (now - last) / 1000);
