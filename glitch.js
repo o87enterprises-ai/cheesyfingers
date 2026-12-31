@@ -47,12 +47,13 @@ export function createGlitch(renderer) {
 
   function burst(power = 1, seconds = .4) { if (!off) { strength = power; left = seconds; } }
 
-  return {
+  const glitchy = {
     burst,
+    auto: true, // now and then by itself
     render(scene, camera) {
       const now = performance.now(), dt = Math.min(.1, (now - last) / 1000);
       last = now;
-      if ((next -= dt) < 0) { burst(.5 + Math.random() * .5, .2 + Math.random() * .4); next = 4 + Math.random() * 6; }
+      if (glitchy.auto && (next -= dt) < 0) { burst(.5 + Math.random() * .5, .2 + Math.random() * .4); next = 4 + Math.random() * 6; }
       left = Math.max(0, left - dt);
       const amount = left > 0 ? strength : 0;
       document.body.classList.toggle('glitching', amount > 0);
@@ -66,4 +67,5 @@ export function createGlitch(renderer) {
       renderer.render(quad, flat);
     },
   };
+  return glitchy;
 }

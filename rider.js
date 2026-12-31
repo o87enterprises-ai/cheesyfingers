@@ -186,14 +186,37 @@ export function createRider(canvas) {
     for (const x of [-52, 52]) wheel(x, roll, false);
     g.restore();
   }
-  // paints one frame on black; returns false outside the intro
-  function draw(t) {
-    const end = APPROACH + FILL + .6;
-    if (t < 0 || t > end) return false;
+
+  // things to clear, `x` in pixels, `w` and `h` in board units. The opener only uses the ledge.
+  function obstacle({ x, w, h: tall, kind = 'ledge' }, ground) {
+    const left = x - w / 2 * S, top = ground - tall * S;
+    if (kind === 'cheese') { // a wedge with holes
+      const wedge = new Path2D();
+      wedge.moveTo(left, ground); wedge.lineTo(left + w * .12 * S, top + tall * .45 * S);
+      wedge.lineTo(left + w * .8 * S, top); wedge.lineTo(left + w * S, top + tall * .2 * S); wedge.lineTo(left + w * S, ground); wedge.closePath();
+      fillGrad(g, ['#ffe08a', CHEESE, '#a87208'], 0, top, 0, ground); g.fill(wedge);
+      g.save(); g.clip(wedge);
+      for (const [cx, cy, r] of [[.3, .72, .11], [.62, .42, .13], [.86, .78, .15], [.55, .92, .08]]) {
+        g.fillStyle = '#8a5f00'; g.beginPath(); g.arc(left + w * cx * S, top + tall * cy * S, w * r * S, 0, 7); g.fill();
+        g.fillStyle = '#c98d0c'; g.beginPath(); g.arc(left + (w * cx + 1.5) * S, top + (tall * cy + 2) * S, w * r * .82 * S, 0, 7); g.fill();
+      }
+      g.restore();
+      g.strokeStyle = INK; g.lineWidth = 2; g.stroke(wedge);
+      return;
+    }
+    fillGrad(g, ['#8d8d98', '#3c3c45'], 0, top, 0, ground); g.fillRect(left, top, w * S, tall * S);
+    g.fillStyle = stone; g.fillRect(left, top, w * S, tall * S);
+    if (kind === 'stack') { g.fillStyle = INK; g.fillRect(left, top + tall / 2 * S, w * S, 2.5 * S); }
+    g.fillStyle = CHEESE; g.fillRect(left, top, w * S, 6 * S);
+  }
+
+  // paints one frame on black. The opener's timeline and the game both feed this.
+  // x: board on screen, scroll: ground travelled (both pixels); lift, dx: board units
+  function paint({ x, scroll, alpha = 1, cracks = [], blocks = [], lift = 0, flip = 1, spin = 1, tilt = 0, pump = 0, dx = 0, hand = lift }) {
     g.globalAlpha = 1;
     g.fillStyle = INK; g.fillRect(0, 0, W, H);
-    const ground = H * .82, scroll = speed() * t;
-    g.globalAlpha = Math.min(1, t * 3, (end - t) / .6);
+    const ground = H * .82;
+    g.globalAlpha = alpha;
 
     // platform
     const shade = g.createLinearGradient(0, ground - 200 * S, 0, H);
@@ -203,47 +226,56 @@ export function createRider(canvas) {
     g.save(); g.translate(-(scroll % 128), 0); g.fillStyle = stone; g.fillRect(0, ground, W + 128, H - ground); g.restore();
     g.fillStyle = CHEESE; g.fillRect(0, ground, W, 6 * S);
     g.fillStyle = '#17171c';
-    for (let x = -(scroll % 90); x < W; x += 90) g.fillRect(x, ground + 28 * S, 46, 8 * S);
+    for (let d = -(scroll % 90); d < W; d += 90) g.fillRect(d, ground + 28 * S, 46, 8 * S);
     g.strokeStyle = INK; g.lineWidth = 5;
-    for (const at of CRACKS) {
-      const x = world(at) - scroll;
-      g.beginPath(); g.moveTo(x, ground); g.lineTo(x - 8 * S, ground + 16 * S); g.lineTo(x + 3 * S, ground + 34 * S); g.stroke();
-    }
-    // a little ledge to clear under each trick
-    for (const trick of TRICKS) {
-      const x = world(trick.land - AIR / 2) - scroll;
-      fillGrad(g, ['#8d8d98', '#3c3c45'], 0, ground - 34 * S, 0, ground); g.fillRect(x - 34 * S, ground - 34 * S, 68 * S, 34 * S);
-      g.fillStyle = stone; g.fillRect(x - 34 * S, ground - 34 * S, 68 * S, 34 * S);
-      g.fillStyle = CHEESE; g.fillRect(x - 34 * S, ground - 34 * S, 68 * S, 6 * S);
-    }
+    for (const c of cracks) { g.beginPath(); g.moveTo(c, ground); g.lineTo(c - 8 * S, ground + 16 * S); g.lineTo(c + 3 * S, ground + 34 * S); g.stroke(); }
+    for (const b of blocks) obstacle(b, ground);
 
-    let lift = 0, flip = 1, spin = 1, tilt = 0;
+    // soft contact shadow, tighter the closer the wheels are to the ground
+    g.save(); g.translate(x + dx * S, ground + 3 * S); g.scale(1, .12);
+    blot(g, 0, 0, Math.max(1, 120 - lift * .35) * S, '#000000cc');
+    g.restore();
+
+    g.translate(x, ground - 30.5 * S);
+    g.scale(S, S);
+    g.save(); g.translate(dx, -lift); board(flip, spin, tilt, scroll / 14); g.restore();
+    paintHand(hand + (flip !== 1 || spin !== 1 ? 26 : 0) + 9, pump);
+    const d = Math.min(devicePixelRatio, 1.5);
+    g.setTransform(d, 0, 0, d, 0, 0);
+    g.globalAlpha = 1;
+  }
+
+  // the board's pose `p` = 0..1 through a trick
+  function pose(name, p, height = 130) {
+    const turn = Math.cos(smooth(p) * Math.PI * 2);
+    return {
+      lift: Math.sin(p * Math.PI) * height, tilt: -Math.sin(p * Math.PI * 2) * .35,
+      flip: name === 'kickflip' ? turn : 1, spin: name === 'shuvit' ? turn : 1,
+    };
+  }
+
+  // the opener at `t` seconds; returns false outside the intro
+  function draw(t) {
+    const end = APPROACH + FILL + .6;
+    if (t < 0 || t > end) return false;
+    const scroll = speed() * t;
+    let move = { lift: 0 };
     for (const trick of TRICKS) {
       const p = (t - (trick.land - AIR)) / AIR;
-      if (p <= 0 || p >= 1) continue;
-      lift = Math.sin(p * Math.PI) * 130;
-      tilt = -Math.sin(p * Math.PI * 2) * .35;
-      if (trick.name === 'kickflip') flip = Math.cos(smooth(p) * Math.PI * 2);
-      if (trick.name === 'shuvit') spin = Math.cos(smooth(p) * Math.PI * 2);
+      if (p > 0 && p < 1) move = pose(trick.name, p);
     }
     for (const at of CRACKS) { // jolt over each crack
       const since = t - at;
-      if (since > 0 && since < .14) lift += Math.sin(since / .14 * Math.PI) * 9;
+      if (since > 0 && since < .14) move.lift += Math.sin(since / .14 * Math.PI) * 9;
     }
-
-    // soft contact shadow, tighter the closer the wheels are to the ground
-    g.save(); g.translate(riderX(t), ground + 3 * S); g.scale(1, .12);
-    blot(g, 0, 0, (120 - lift * .35) * S, '#000000cc');
-    g.restore();
-
-    g.translate(riderX(t), ground - 30.5 * S);
-    g.scale(S, S);
-    const air = flip !== 1 || spin !== 1 ? 26 : 0;
-    g.save(); g.translate(0, -lift); board(flip, spin, tilt, scroll / 14); g.restore();
-    paintHand(lift + air + 9, Math.sin(t * 7) * 3);    const d = Math.min(devicePixelRatio, 1.5);
-    g.setTransform(d, 0, 0, d, 0, 0);
-    g.globalAlpha = 1;
+    paint({
+      x: riderX(t), scroll, alpha: Math.min(1, t * 3, (end - t) / .6), pump: Math.sin(t * 7) * 3,
+      cracks: CRACKS.map(at => world(at) - scroll),
+      // a little ledge to clear under each trick
+      blocks: TRICKS.map(trick => ({ x: world(trick.land - AIR / 2) - scroll, w: 68, h: 34 })),
+      ...move,
+    });
     return true;
   }
-  return { draw };
+  return { draw, paint, pose, get size() { return { W, H, S }; } };
 }

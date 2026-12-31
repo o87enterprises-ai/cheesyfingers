@@ -58,16 +58,42 @@
   .ctl:hover, .ctl:focus-within { opacity:1; }
   .ctl { flex-wrap:wrap; justify-content:center; width:max-content; max-width:96vw; } .ctl button { white-space:nowrap; }
   .ctl { visibility:hidden; } .ready .ctl { visibility:visible; }
-  header .browse, .ctl button.go { background:var(--cheese); color:#000; border:0; font-weight:700; cursor:pointer; }
-  header .browse { pointer-events:auto; display:block; margin-top:16px; padding:14px 22px; font:700 14px 'JetBrains Mono',monospace; letter-spacing:.2em; }
-  .hero header .browse { pointer-events:none; }
-  #browseUI { display:none; position:fixed; inset:0; pointer-events:none; z-index:3; text-align:center; text-shadow:0 2px 8px #000; }
-  .browsing #browseUI { display:block; }
-  .browsing :is(header,.hud,.bar,.ctl,.vignette) { display:none; }
-  #bTitle { margin-top:20px; font:400 clamp(30px,5vw,60px)/1 'Metal Mania',serif; text-transform:uppercase; color:var(--cheese); }
-  #bHint { margin-top:8px; font-size:11px; letter-spacing:.18em; padding:0 12px; }
-  #bNav { position:absolute; bottom:20px; left:0; right:0; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
-  #bNav button, #songBox button { pointer-events:auto; background:#000c; color:#fff; border:1px solid #fff5; padding:10px 14px; font:700 11px 'JetBrains Mono',monospace; letter-spacing:.15em; cursor:pointer; }
+  header :is(.browse,.shopBoards), .ctl button.go { background:var(--cheese); color:#000; border:0; font-weight:700; cursor:pointer; }
+  .modes { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  header :is(.browse,.shopBoards) { pointer-events:auto; padding:14px 22px; font:700 14px 'JetBrains Mono',monospace; letter-spacing:.2em; }
+  .hero header :is(.browse,.shopBoards) { pointer-events:none; }
+  .modeUI { display:none; position:fixed; inset:0; pointer-events:none; z-index:3; text-align:center; text-shadow:0 2px 8px #000; }
+  .browsing #browseUI, .shopping #shopUI, .gaming #gameUI { display:block; }
+  :is(.browsing,.shopping,.gaming) :is(header,.hud,.bar,.ctl,.vignette) { display:none; }
+  #bTitle, #sTitle { margin-top:20px; font:400 clamp(30px,5vw,60px)/1 'Metal Mania',serif; text-transform:uppercase; color:var(--cheese); }
+  #bHint, #sHint { margin-top:8px; font-size:11px; letter-spacing:.18em; padding:0 12px; }
+  #bNav, #sNav, #gNav { position:absolute; bottom:20px; left:0; right:0; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+  .modeUI :is(button,a), #songBox button { pointer-events:auto; background:#000c; color:#fff; border:1px solid #fff5; padding:10px 14px; font:700 11px 'JetBrains Mono',monospace; letter-spacing:.15em; cursor:pointer; }
+  .modeUI a { text-decoration:none; }
+  .modeUI .hot { background:var(--cheese); color:#000; border-color:var(--cheese); }
+  .modeUI [hidden] { display:none; }
+  #sPrice { color:var(--cheese); font-size:15px; margin-top:8px; }
+  /* hidden game */
+  #gScore { position:absolute; top:22px; left:22px; text-align:left; font:400 clamp(34px,6vw,64px)/1 'Metal Mania',serif; color:var(--cheese); }
+  #gBest { position:absolute; top:26px; right:22px; text-align:right; font-size:12px; letter-spacing:.18em; line-height:1.9; }
+  #gBest b { color:var(--cheese); }
+  #gPop { position:absolute; left:0; right:0; top:22%; font:400 clamp(26px,5vw,52px)/1.1 'Metal Mania',serif; text-transform:uppercase; color:#f3e9d2; opacity:0; }
+  #gPop b { font-weight:400; color:var(--cheese); }
+  #gCard { position:absolute; left:50%; top:44%; translate:-50% -50%; width:min(560px,92vw); }
+  #gCard h2 { font:400 clamp(40px,9vw,84px)/1 'Metal Mania',serif; color:var(--cheese); }
+  #gCard p { margin:16px 0; font-size:12px; letter-spacing:.14em; line-height:2; }
+  #gCard kbd { padding:2px 7px; border:1px solid #fff8; font:inherit; }
+  #gCard button { padding:14px 22px; font-size:14px; }
+  #gKeys { position:absolute; bottom:76px; left:16px; right:16px; display:flex; justify-content:space-between; }
+  .modeUI #gKeys button { min-width:36vw; padding:18px 10px; font-size:13px; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+  @media (hover:hover) and (pointer:fine) { #gKeys { display:none; } }
+  @media (max-height:480px) { #gCard { top:32%; } #gCard p { margin:8px 0; } #gKeys { bottom:62px; } .modeUI #gKeys button { min-width:22vw; padding:12px; } }
+  @media (min-aspect-ratio:1/1) { #gCard { left:64%; } }
+  .gaming canvas { touch-action:none; }
+  /* three taps on the logo find it */
+  .ready:not(.hero) header h1 { pointer-events:auto; }
+  h1.knock { animation:knock .3s; }
+  @keyframes knock { 30% { transform:translateY(-10px) rotate(-3deg); } 65% { transform:translateY(3px) rotate(1.5deg); } }
   #songBox { position:fixed; right:12px; bottom:12px; z-index:4; width:144px; }
   #songBox[hidden] { display:none; }
   #songBox iframe { display:block; width:144px; height:81px; border:2px solid var(--cheese); }
@@ -78,7 +104,7 @@
   #songBox.min #songBar { position:static; justify-content:flex-end; }
   #songBox.min #songBar button { padding:8px 11px; }
   body:has(#songBox:not([hidden], .min)) .rig { bottom:auto; top:44px; } /* make room for the player */
-  @media (max-width:600px) { .browsing #songBox { bottom:124px; } }
+  @media (max-width:600px) { :is(.browsing,.shopping) #songBox { bottom:124px; } .gaming #songBox { bottom:150px; } }
   /* opening screen */
   #gate { position:fixed; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4vh; padding:20px; background:radial-gradient(ellipse at 50% 42%, #2a1d05 0%, var(--ink) 62%); transition:opacity .5s, visibility .5s; }
   #gate.gone { opacity:0; visibility:hidden; }
@@ -117,15 +143,28 @@
   <p>FINGERBOARDING SINCE 2003</p>
   <a href="https://www.instagram.com/cheesyfingers.fb" target="_blank" rel="noopener">FOLLOW @CHEESYFINGERS.FB</a>
   <a class="shop" href="https://www.channel4skateshop.com/" target="_blank" rel="noopener">CHANNEL 4 SKATE SHOP</a>
-  <button class="browse">BROWSE CLIPS</button>
+  <div class="modes"><button class="browse">BROWSE CLIPS</button><button class="shopBoards">SHOP BOARDS</button></div>
 </header>
 
-<div id="browseUI">
+<div id="browseUI" class="modeUI">
   <div id="bTitle"></div><div id="bHint"></div>
   <div id="bNav">
     <button id="bPrev">&lsaquo; PREV</button><button id="bAll">ALL CLIPS</button><button id="bNext">NEXT &rsaquo;</button>
     <button id="bReset">RESET VIEW</button><button id="bExit">EXIT</button>
   </div>
+</div>
+<div id="shopUI" class="modeUI">
+  <div id="sTitle" role="status"></div><div id="sPrice" hidden></div><div id="sHint"></div>
+  <div id="sNav">
+    <button id="sPrev" aria-label="Previous board">&lsaquo; PREV</button><button id="sAll">ALL BOARDS</button><button id="sNext" aria-label="Next board">NEXT &rsaquo;</button>
+    <button id="sFlip">FLIP IT</button><button id="sReset">RESET VIEW</button><a id="sBuy" class="hot" target="_blank" rel="noopener">ASK ABOUT THIS BOARD</a><button id="sExit">EXIT</button>
+  </div>
+</div>
+<div id="gameUI" class="modeUI">
+  <div id="gScore">0</div><div id="gBest"></div><div id="gPop"></div>
+  <div id="gCard"><h2 id="gHead"></h2><p id="gText" role="status"></p><button id="gGo" class="hot">DROP IN AGAIN</button></div>
+  <div id="gKeys"><button id="gOllie">OLLIE</button><button id="gFlip">KICKFLIP</button></div>
+  <div id="gNav"><button id="gSound" aria-pressed="false">SOUND OFF</button><button id="gExit">EXIT</button></div>
 </div>
 <div id="songBox" class="min" hidden><div id="songFrame"></div><div id="songBar"><button id="songMin" aria-label="Show music player" aria-expanded="false">&#9835; &#9652;</button><button id="songStop" aria-label="Stop music">&#10005;</button></div></div>
 
@@ -138,7 +177,7 @@
 </div>
 
 <div class="ctl">
-  <button class="browse go">BROWSE</button><button id="song">&#9835; MUSIC</button><button id="replay">REPLAY INTRO</button><button id="next">NEXT CLIP</button><button id="pause">PAUSE</button>
+  <button class="browse go">BROWSE</button><button class="shopBoards go">SHOP</button><button id="song">&#9835; MUSIC</button><button id="replay">REPLAY INTRO</button><button id="next">NEXT CLIP</button><button id="pause">PAUSE</button>
 </div>
 
 <script type="module">
@@ -150,6 +189,10 @@ import { createRider, APPROACH, FILL, CRACKS, AIR, TRICKS } from './rider.js';
 import { wipe } from './wipe.js';
 import { tint, tick } from './hue.js';
 import { createSlab } from './slab.js';
+import BOARDS from './boards.js';
+import { createShop } from './shop.js';
+import { createGame } from './game.js';
+import { noisePlayer } from './sound.js';
 
 const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -171,7 +214,8 @@ const camera = new THREE.PerspectiveCamera(45, 1, .1, 200);
 const videos = CLIPS.map(c => Object.assign(document.createElement('video'),
   { src: c.src, muted: true, loop: true, playsInline: true, preload: 'auto' }));
 const textures = videos.map(v => { const t = new THREE.VideoTexture(v); t.colorSpace = THREE.SRGBColorSpace; return t; });
-const playAll = () => videos.forEach(v => v.paused && v.play().catch(() => {}));
+let away = false; // in the shop or the game, where the clips can rest
+const playAll = () => away || videos.forEach(v => v.paused && v.play().catch(() => {}));
 playAll();
 addEventListener('pointerdown', playAll);
 
@@ -314,17 +358,7 @@ let audio;
 function rollSound() {
   audio?.close();
   const ctx = audio = new AudioContext(), t0 = ctx.currentTime + .05;
-  const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = noise.getChannelData(0);
-  for (let i = 0, last = 0; i < d.length; i++) d[i] = last = (last + .12 * (Math.random() * 2 - 1)) / 1.02;
-  const play = (type, freq, when, dur, peak) => {
-    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    src.buffer = noise; src.loop = true; f.type = type; f.frequency.value = freq;
-    g.gain.setValueAtTime(peak, t0 + when);
-    g.gain.exponentialRampToValueAtTime(.001, t0 + when + dur);
-    src.connect(f).connect(g).connect(ctx.destination);
-    src.start(t0 + when, Math.random()); src.stop(t0 + when + dur);
-    return { f, g };
-  };
+  const noise = noisePlayer(ctx), play = (type, freq, when, ...rest) => noise(type, freq, t0 + when, ...rest);
   const roll = play('lowpass', 150, 0, APPROACH + FILL + .5, 1);
   roll.g.gain.cancelScheduledValues(0);
   roll.g.gain.setValueAtTime(.001, t0);
@@ -342,7 +376,9 @@ function rollSound() {
   drops.forEach(at => play('bandpass', 2400, at, .05, .5));
 }
 
+let soundOn = false;
 function intro(sound) {
+  soundOn = sound;
   clock = 0; shot = 0; hero = null; heroStart = LIVE + 1.8; started = true;
   stopSong(); wantSong = sound; // the song starts once the board has landed and the wall is up
   if (sound) rollSound(); else { audio?.close(); audio = null; }
@@ -362,6 +398,17 @@ function setPaused(p) {
 $('pause').onclick = () => setPaused(!paused);
 addEventListener('keydown', e => {
   if (!started) return; // still on the opening screen
+  if (game.active) return gameKey(e);
+  if (e.key.length === 1) { // the other way in: type OLLIE
+    typed = (typed + e.key.toLowerCase()).slice(-5);
+    if (typed === 'ollie') return openGame();
+  }
+  if (shop.active) {
+    if (e.key === 'ArrowRight') shop.step(1);
+    if (e.key === 'ArrowLeft') shop.step(-1);
+    if (e.key === 'Escape' && !shop.back()) leave('shopping', shop);
+    return;
+  }
   if (browse.active) {
     if (e.key === 'ArrowRight') browse.step(1);
     if (e.key === 'ArrowLeft') browse.step(-1);
@@ -375,13 +422,13 @@ addEventListener('keydown', e => {
 // click any tile to open it
 const ray = new THREE.Raycaster();
 renderer.domElement.addEventListener('click', e => {
-  if (browse.active || hero || clock < LIVE) return;
+  if (browse.active || shop.active || game.active || hero || clock < LIVE) return;
   ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera);
   const hit = ray.intersectObjects(tiles.map(t => t.mesh), false)[0];
   if (hit) { shot = tiles.find(t => t.mesh === hit.object).clip; startHero(tiles.find(t => t.mesh === hit.object)); }
 });
 
-addEventListener('resize', () => { hero = null; heroStart = clock + 1; build(); browse.resize(); riderTex.dispose(); });
+addEventListener('resize', () => { hero = null; heroStart = clock + 1; build(); browse.resize(); shop.resize(); riderTex.dispose(); });
 
 // browse mode
 const browse = createBrowse(renderer, textures, videos, CLIPS, i => {
@@ -390,24 +437,120 @@ const browse = createBrowse(renderer, textures, videos, CLIPS, i => {
     : 'DRAG TO TURN THE FRAME \u00b7 SCROLL OR PINCH TO ZOOM';
   glitch.burst(.8, .35);
 }, glitch.render);
-function exitBrowse() {
+// each mode takes over the page: its class on <body> swaps the interface, and the main loop hands it the frames
+const MODES = { browsing: () => browse, shopping: () => shop, gaming: () => game };
+function visit(name, ready) {
   wipe(() => {
-    browse.close();
-    document.body.classList.remove('browsing');
+    for (const [other, mode] of Object.entries(MODES)) { mode().active && mode().close(); document.body.classList.remove(other); }
+    clock = Math.max(clock, LIVE); hero = null; setPaused(false);
+    document.body.classList.remove('hero');
+    document.body.classList.add(name);
+    audio?.close(); audio = null; // cut the opener's sound if it's still rolling
+    away = name !== 'browsing';
+    if (away) videos.forEach(v => v.pause());
+    glitch.auto = name !== 'gaming'; // no surprise glitches while dodging
+    MODES[name]().open();
+    ready?.();
+  });
+}
+function leave(name, mode) {
+  wipe(() => {
+    mode.close();
+    document.body.classList.remove(name);
+    away = false; glitch.auto = true; playAll();
     hero = null; heroStart = clock + 2;
   });
 }
-document.querySelectorAll('.browse').forEach(b => b.onclick = () => wipe(() => {
-  clock = Math.max(clock, LIVE); hero = null; setPaused(false);
-  document.body.classList.remove('hero');
-  document.body.classList.add('browsing');
-  browse.open();
-}));
+const exitBrowse = () => leave('browsing', browse);
+document.querySelectorAll('.browse').forEach(b => b.onclick = () => visit('browsing'));
 $('bPrev').onclick = () => browse.step(-1);
 $('bNext').onclick = () => browse.step(1);
 $('bAll').onclick = () => wipe(() => browse.showAll());
 $('bReset').onclick = () => browse.reset();
 $('bExit').onclick = exitBrowse;
+
+// shop
+const shop = createShop(renderer, BOARDS, i => {
+  const b = BOARDS[i], one = !!b;
+  $('sTitle').textContent = one ? b.name : 'Board shop';
+  $('sHint').textContent = one ? b.info : 'PICK A BOARD TO SPIN IT AROUND';
+  $('sPrice').hidden = !b?.price; $('sPrice').textContent = b?.price || '';
+  for (const id of ['sAll', 'sFlip', 'sReset', 'sBuy']) $(id).hidden = !one;
+  if (one) {
+    $('sBuy').href = b.url || 'https://www.instagram.com/cheesyfingers.fb';
+    $('sBuy').textContent = b.url ? 'GET THIS BOARD' : 'ASK ABOUT THIS BOARD';
+  }
+  glitch.burst(.8, .35);
+}, glitch.render);
+document.querySelectorAll('.shopBoards').forEach(b => b.onclick = () => visit('shopping'));
+$('sPrev').onclick = () => shop.step(-1);
+$('sNext').onclick = () => shop.step(1);
+$('sAll').onclick = () => shop.showAll();
+$('sFlip').onclick = () => shop.flip();
+$('sReset').onclick = () => shop.reset();
+$('sExit').onclick = () => leave('shopping', shop);
+
+// hidden game: three taps on the logo, or type OLLIE
+let typed = '', knocks = 0, knocked = 0, best = 0, overAt = 0;
+try { best = +localStorage.getItem('cheesy-best') || 0; } catch {}
+const gameScene = new THREE.Scene();
+gameScene.background = riderTex;
+const showBest = combo => { $('gBest').innerHTML = `BEST <b>${best}</b><br>COMBO <b>&times;${combo}</b>`; };
+const game = createGame(rider, {
+  onScore(score, combo) { $('gScore').textContent = score; showBest(combo); },
+  onPop(name, points, combo) {
+    $('gPop').innerHTML = `${name} <b>+${points}</b>${combo > 1 ? ` &times;${combo}` : ''}`;
+    $('gPop').animate([{ opacity: 0, transform: 'translateY(24px) scale(.8)' }, { opacity: 1, transform: 'none', offset: .15 }, { opacity: 1, offset: .65 }, { opacity: 0, transform: 'translateY(-24px)' }], 900);
+  },
+  onEnd(score, clears) {
+    const record = score > best;
+    if (record) { best = score; try { localStorage.setItem('cheesy-best', best); } catch {} }
+    showBest(1);
+    overAt = performance.now();
+    $('gHead').textContent = record ? 'New best!' : 'Slammed!';
+    $('gText').textContent = `${score} POINTS \u00b7 ${clears} CLEARED`;
+    $('gGo').hidden = $('gCard').hidden = false;
+    glitch.burst(1, .4);
+  },
+});
+function gameReady() {
+  $('gHead').textContent = 'Cheese run';
+  $('gText').innerHTML = matchMedia('(hover:hover) and (pointer:fine)').matches
+    ? '<kbd>SPACE</kbd> OLLIE &middot; HIGH AND SAFE &middot; 100<br><kbd>K</kbd> KICKFLIP &middot; LOW AND QUICK &middot; 200<br>JUMP TO START'
+    : 'OLLIE &middot; HIGH AND SAFE &middot; 100<br>KICKFLIP &middot; LOW AND QUICK &middot; 200<br>JUMP TO START';
+  $('gGo').hidden = true; $('gCard').hidden = false;
+}
+function openGame() { typed = ''; visit('gaming', () => { gameReady(); gameSound(soundOn); }); }
+function gameSound(on) {
+  soundOn = on; game.sound(on);
+  $('gSound').textContent = on ? 'SOUND ON' : 'SOUND OFF'; $('gSound').setAttribute('aria-pressed', on);
+}
+function retry() { game.retry(); gameReady(); }
+function jump(name) {
+  if (game.state === 'ready') $('gCard').hidden = true;
+  if (game.state === 'over' && performance.now() - overAt > 500) return retry(); // not on a last panicked tap
+  game.press(name);
+}
+function gameKey(e) {
+  if (e.key === 'Escape') return leave('gaming', game);
+  if (e.target.closest?.('button') && (e.key === ' ' || e.key === 'Enter')) return; // let a focused button work
+  const name = { ' ': 'ollie', ArrowUp: 'ollie', w: 'ollie', Enter: 'ollie', k: 'kickflip', ArrowRight: 'kickflip', ArrowDown: 'kickflip' }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  if (!name) return;
+  e.preventDefault();
+  if (!e.repeat) jump(name);
+}
+renderer.domElement.addEventListener('pointerdown', e => game.active && jump(e.clientX < innerWidth / 2 ? 'ollie' : 'kickflip'));
+for (const [id, name] of [['gOllie', 'ollie'], ['gFlip', 'kickflip']]) $(id).onpointerdown = e => { e.preventDefault(); jump(name); };
+$('gGo').onclick = () => { retry(); $('gGo').blur(); };
+$('gSound').onclick = () => { gameSound(!soundOn); $('gSound').blur(); };
+$('gExit').onclick = () => leave('gaming', game);
+const logo = document.querySelector('header h1');
+logo.onclick = () => {
+  const now = performance.now();
+  knocks = now - knocked < 1500 ? knocks + 1 : 1; knocked = now;
+  logo.classList.remove('knock'); void logo.offsetWidth; logo.classList.add('knock');
+  if (knocks === 3) { knocks = 0; openGame(); }
+};
 
 // music: the official upload in YouTube's own player, so plays count for the artist and nothing is copied
 const SONG = 'https://www.youtube-nocookie.com/embed/MyFr_C7rG4M?autoplay=1&loop=1&playlist=MyFr_C7rG4M&playsinline=1';
@@ -439,10 +582,17 @@ renderer.setAnimationLoop(now => {
   last = now;
   tick(now / 1000);
   if (browse.active) return browse.update(dt);
+  if (shop.active) return shop.update(dt);
+  if (game.active) {
+    game.update(dt);
+    riderTex.needsUpdate = true;
+    return glitch.render(gameScene, camera);
+  }
   frame(dt);
   if (wantSong && clock >= LIVE) playSong();
 });
 // for checking a moment in the timeline from the console
+window.game = game;
 window.seek = s => { started = true; paused = false; while (clock < s) frame(.05); paused = true; frame(0); };
 </script>
 </body>
