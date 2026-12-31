@@ -10,6 +10,12 @@ Live: https://cheesyfingers.pages.dev
 npx http-server . -p 8766 -c-1
 ```
 
+## Shop
+
+`boards.js` holds the line-up: name, parts, colours and the underside graphic (drawn in code, or an `image` file). Add a `price` and a `url` to a board to show them; without a `url` its button goes to Instagram. The boards in there now are placeholders.
+
+There is also a hidden game. Tap the logo three times, or type a certain trick.
+
 ## Media not included
 
 Video footage is left out of this repo. To run it fully, add:
